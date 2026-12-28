@@ -1,0 +1,10 @@
+{
+  "name": "orbital-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mohammed Ameen's interactive 3D solar-system portfolio",
+  "scripts": {
+    "start": "node serve.js",
+    "dev": "node serve.js"
+  }
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mohammed Ameen — Orbital Portfolio</title>
+<meta name="description" content="Mohammed Ameen's interactive solar-system portfolio: AI, computer vision and full-stack projects." />
+<meta name="theme-color" content="#05060d" />
+<meta property="og:title" content="Mohammed Ameen — Orbital Portfolio" />
+<meta property="og:description" content="Fly to a planet to explore Mohammed Ameen's work, education and achievements." />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles.css" />
+<style> html { color-scheme: dark; } body { text-align: left; } </style>
+</head>
+<body class="is-booting" data-mode="orbit">
+
+<canvas id="scene"></canvas>
+
+<!-- ============ atmospheric / entry veils (DOM layer, above canvas) ============ -->
+<div id="veil" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="scanlines" aria-hidden="true"></div>
+<div id="vignette" aria-hidden="true"></div>
+
+<!-- ============ boot sequence ============ -->
+<div id="boot" role="status" aria-live="polite">
+  <div class="boot-inner">
+    <div class="boot-ring"><span></span><span></span><span></span></div>
+    <div class="boot-title">ORBITAL&nbsp;PORTFOLIO</div>
+    <ul class="boot-log" id="bootLog"></ul>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+  </div>
+</div>
+
+<!-- ============ persistent chrome ============ -->
+<header id="brand">
+  <a class="brand-mark" href="#" data-home title="Return to the system view">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="5.2" class="bm-sun" />
+      <ellipse cx="20" cy="20" rx="17" ry="6.4" class="bm-orbit" />
+      <ellipse cx="20" cy="20" rx="11" ry="15.6" class="bm-orbit bm-orbit-2" />
+      <circle cx="34" cy="22.6" r="2.1" class="bm-planet" />
+    </svg>
+    <span class="brand-text">
+      <b id="brandName">Mohammed Ameen</b>
+      <i id="brandRole">AI / Full-Stack Developer</i>
+    </span>
+  </a>
+</header>
+
+<div id="topRight">
+  <button id="soundBtn" class="chip-btn" type="button" aria-pressed="false" title="Toggle flight audio">
+    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l4-3v12l-4-3H4z"/><path d="M15 9l5 5m0-5l-5 5" /></svg>
+    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l4-3v12l-4-3H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <span class="chip-label">Audio</span>
+  </button>
+  <button id="back" class="chip-btn is-primary" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 0L7.5 13M12 9l4.5 4"/><path d="M6 4.5h12"/></svg>
+    <span class="chip-label">Launch back<i> to orbit</i></span>
+    <em class="chip-key">esc</em>
+  </button>
+</div>
+
+<!-- ============ in-flight HUD ============ -->
+<div id="hud" aria-hidden="true">
+  <svg id="reticle" viewBox="0 0 200 200" aria-hidden="true">
+    <circle class="r-ring" cx="100" cy="100" r="72" />
+    <circle class="r-ring r-ring-2" cx="100" cy="100" r="88" />
+    <g class="r-corners">
+      <path d="M40 22h-18v18" /><path d="M160 22h18v18" />
+      <path d="M40 178h-18v-18" /><path d="M160 178h18v-18" />
+    </g>
+    <path class="r-cross" d="M100 62v-14M100 138v14M62 100h-14M138 100h14" />
+  </svg>
+  <div id="telemetry">
+    <div class="tl-row"><span>TARGET</span><b id="tlTarget">—</b></div>
+    <div class="tl-row"><span>VELOCITY</span><b id="tlVel">0</b><i>km/s</i></div>
+    <div class="tl-row"><span>ALTITUDE</span><b id="tlAlt">0</b><i>km</i></div>
+    <div class="tl-bar"><i id="tlBar"></i></div>
+    <div class="tl-phase" id="tlPhase">STANDBY</div>
+  </div>
+</div>
+
+<!-- ============ planet labels (projected from 3D) ============ -->
+<div id="labels" aria-hidden="true"></div>
+
+<!-- ============ bottom dock ============ -->
+<nav id="dock" aria-label="Portfolio sections"></nav>
+<div id="scrollCue" aria-hidden="true"><span>scroll</span><i></i></div>
+<div id="hint">
+  <span><em>drag</em> to look around</span><span><em>scroll</em> to zoom</span><span><em>click a planet</em> to land</span>
+</div>
+
+<!-- ============ page overlay ============ -->
+<main id="page" aria-hidden="true" tabindex="-1"></main>
+<main id="portfolioRail" aria-label="Portfolio chapters"></main>
+
+<noscript>
+  <div class="nojs">This portfolio is a real-time 3D scene and needs JavaScript enabled.</div>
+</noscript>
+<div id="nowebgl" hidden>
+  <div class="nojs">
+    <h1>WebGL unavailable</h1>
+    <p>Your browser or GPU driver is blocking WebGL, so the solar system can’t render. The written content is still available below.</p>
+    <div id="fallbackContent"></div>
+  </div>
+</div>
+<script defer src="./app.js"></script>
+</body>
+</html>
